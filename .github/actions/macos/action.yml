@@ -1,0 +1,21 @@
+name: Test and package Isola for macOS
+description: Runs the Mac tests, builds the universal app and uploads it
+outputs:
+  done:
+    description: '"true" when the package is ready'
+    value: ${{ steps.done.outputs.done }}
+runs:
+  using: composite
+  steps:
+    - run: bash macos/Tests/run.sh
+      shell: bash
+    - run: bash macos/build.sh --package
+      shell: bash
+    - uses: actions/upload-artifact@v7
+      with:
+        name: Isola-macOS
+        path: macos/dist/Isola-macOS.zip
+        overwrite: true
+    - id: done
+      run: echo "done=true" >> "$GITHUB_OUTPUT"
+      shell: bash

@@ -84,17 +84,57 @@ jobs:
           name: Isola-Windows
           path: windows/dist/Isola-Windows.zip
 
-  macos:
-    name: macOS tests and package
-    runs-on: macos-latest
+  # GitHub is short of Macs and cancels a job that finds none within 15 minutes.
+  # So there are up to three attempts, on different kinds of Mac; "macos" is the final result.
+  macos-1:
+    name: macOS tests and package (macos-15)
+    runs-on: macos-15
+    continue-on-error: true
+    timeout-minutes: 20
+    outputs:
+      done: ${{ steps.build.outputs.done }}
     steps:
       - uses: actions/checkout@v7
-      - run: bash macos/Tests/run.sh
-      - run: bash macos/build.sh --package
-      - uses: actions/upload-artifact@v7
-        with:
-          name: Isola-macOS
-          path: macos/dist/Isola-macOS.zip
+      - id: build
+        uses: ./.github/actions/macos
+
+  macos-2:
+    name: macOS tests and package (macos-15-intel)
+    needs: [macos-1]
+    if: ${{ !cancelled() && needs.macos-1.outputs.done != 'true' }}
+    runs-on: macos-15-intel
+    continue-on-error: true
+    timeout-minutes: 20
+    outputs:
+      done: ${{ steps.build.outputs.done }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: build
+        uses: ./.github/actions/macos
+
+  macos-3:
+    name: macOS tests and package (macos-latest)
+    needs: [macos-1, macos-2]
+    if: ${{ !cancelled() && needs.macos-1.outputs.done != 'true' && needs.macos-2.outputs.done != 'true' }}
+    runs-on: macos-latest
+    continue-on-error: true
+    timeout-minutes: 20
+    outputs:
+      done: ${{ steps.build.outputs.done }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: build
+        uses: ./.github/actions/macos
+
+  macos:
+    name: macOS result
+    needs: [macos-1, macos-2, macos-3]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: '[ "$READY" = true ]'
+        env:
+          READY: ${{ needs.macos-1.outputs.done == 'true' || needs.macos-2.outputs.done == 'true' || needs.macos-3.outputs.done == 'true' }}
 
   # Each download is published as soon as it is ready: the Mac queue can be long.
   release-windows:
@@ -116,7 +156,7 @@ jobs:
 
   release-macos:
     name: Publish macOS download
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: ${{ !cancelled() && needs.macos.result == 'success' && startsWith(github.ref, 'refs/tags/v') }}
     needs: [macos]
     runs-on: ubuntu-latest
     permissions:
