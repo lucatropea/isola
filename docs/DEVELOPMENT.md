@@ -59,6 +59,6 @@ Spotify and Music are read and controlled with AppleScript.
 
 1. Update the version in `windows/app/package.json`, `windows/app/package-lock.json` and `macos/Info.plist`.
 2. Add a section to `CHANGELOG.md`.
-3. Push a tag such as `v3.2.0`.
+3. Push a tag such as `v3.2.0`, or publish a release with that tag from the GitHub website.
 
 GitHub Actions tests both apps, builds them and publishes the release with the two downloads and their checksums.

@@ -105,4 +105,11 @@ jobs:
           (cd files && sha256sum *.zip > SHA256SUMS.txt)
           # Notes: this version's section of the changelog.
           awk -v version="${GITHUB_REF_NAME#v}" '/^## /{on = index($0, "[" version "]")} on' CHANGELOG.md | tail -n +2 > notes.md
-          gh release create "$GITHUB_REF_NAME" files/* --title "Isola ${GITHUB_REF_NAME#v}" --notes-file notes.md
+          title="Isola ${GITHUB_REF_NAME#v}"
+          # The release already exists when the tag was created from the GitHub website.
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" files/* --clobber
+            gh release edit "$GITHUB_REF_NAME" --title "$title" --notes-file notes.md
+          else
+            gh release create "$GITHUB_REF_NAME" files/* --title "$title" --notes-file notes.md
+          fi
