@@ -20,7 +20,7 @@ body:
     id: version
     attributes:
       label: Isola version
-      placeholder: 3.3.0
+      placeholder: 3.3.1
   - type: input
     id: player
     attributes:

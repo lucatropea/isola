@@ -364,10 +364,13 @@ let added = { id: 0, at: 0 }
 async function clipboardChanged({ private: isPrivate, files }) {
   const turn = ++copyTurn
   if (isPrivate) {
-    // Password e simili sono segnate da chi le copia: non le leggo. Se quella di prima è
-    // appena arrivata, la lettura può aver preso già questa: nel dubbio la tolgo.
-    if (Date.now() - added.at < 700) clips.remove(added.id)
-    return tellClips()
+    // Password e simili sono segnate da chi le copia: non le leggo. isola-media.exe guarda ogni
+    // 0,3 secondi: una lettura finita da meno può aver preso già la password, quindi la tolgo.
+    if (Date.now() - added.at < 400) {
+      clips.remove(added.id)
+      tellClips()
+    }
+    return
   }
   if (files) return
   for (let attempt = 0; attempt < 10; attempt++) {

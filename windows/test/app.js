@@ -26,6 +26,11 @@ const main = require('../app/src/main')
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const problems = []
+// Un errore nella prova la ferma subito, invece di lasciarla appesa.
+process.on('unhandledRejection', (error) => {
+  console.log('NO  prova interrotta:', error.stack || error)
+  app.exit(1)
+})
 const check = (name, value) => {
   console.log(`${value ? 'ok ' : 'NO '} ${name}`)
   if (!value) problems.push(name)
@@ -293,6 +298,7 @@ app.whenReady().then(async () => {
   check('caffè acceso', powerSaveBlocker.isStarted(main.parts().blocker) && await js(island, 'document.querySelector("#widgets .btn").classList.contains("current")'))
   await copied(() => clipboard.writeText('primo testo copiato'))
   await copied(() => clipboard.writeText('segreto-del-gestore-di-password'), { private: true })
+  check('appunti: la password non toglie la copia di prima', main.clips.view().length === 1)
   await copied(() => clipboard.writeText('https://esempio.invalid/una/pagina?molto=lunga&che=non&ci=sta&tutta&in=una&riga'))
   await copied(() => clipboard.write([new ClipboardItem({ 'image/png': new Blob([fs.readFileSync(path.join(__dirname, 'copertina.png'))], { type: 'image/png' }) })]))
   await click(island, '#widgets .btn:nth-child(2)')

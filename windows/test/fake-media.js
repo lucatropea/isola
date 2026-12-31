@@ -17,11 +17,6 @@ const control = () => {
 }
 function state() {
   const wanted = control()
-  // { copied: n, private: true }: è come se qualcuno avesse copiato qualcosa.
-  if (wanted.copied && wanted.copied !== copies) {
-    copies = wanted.copied
-    if (clipboard) out({ type: 'clipboard', private: !!wanted.private, files: false })
-  }
   if (wanted.hang) hung = true
   if (hung) return
   if (wanted.fullscreen) return out({ type: 'state', track: null, fullscreen: true, front: 'Chrome_WidgetWin_1' })
@@ -58,4 +53,11 @@ process.stdin.on('data', (data) => {
 })
 process.stdin.on('end', () => process.exit(0))
 setInterval(state, 500)
+// { copied: n, private: true }: è come se qualcuno avesse copiato qualcosa.
+setInterval(() => {
+  const wanted = control()
+  if (!wanted.copied || wanted.copied === copies) return
+  copies = wanted.copied
+  if (clipboard) out({ type: 'clipboard', private: !!wanted.private, files: false })
+}, 300)
 state()

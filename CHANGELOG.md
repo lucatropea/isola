@@ -2,6 +2,14 @@
 
 All notable changes to Isola are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## [3.3.1] - 2026-12-31
+
+### Added
+- Coffee and clipboard widgets, introduced in 3.3.0.
+
+### Fixed
+- Windows: copying something and then a password right after no longer removes the first item from the list.
+
 ## [3.3.0] - 2026-12-31
 
 ### Added
