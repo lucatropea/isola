@@ -1,0 +1,31 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; font-family: "Segoe UI", Inter, sans-serif; user-select: none; }
+  body {
+    background:
+      radial-gradient(900px 620px at 12% 105%, #ff9d6b 0, transparent 70%),
+      radial-gradient(1000px 700px at 92% 100%, #c65b9b 0, transparent 72%),
+      radial-gradient(900px 600px at 70% 0, #3e5bb8 0, transparent 70%),
+      linear-gradient(#27356f, #7c4a8c);
+  }
+  #terminal {
+    position: absolute; left: 190px; top: 330px; width: 900px; height: 350px; border-radius: 12px; display: none;
+    background: #14161c; color: #d5d9e4; box-shadow: 0 30px 80px rgba(0, 0, 0, .45); overflow: hidden;
+  }
+  body.terminal #terminal { display: block; }
+  #bar { height: 38px; background: #1f222b; display: flex; align-items: center; padding: 0 16px; font-size: 13px; color: #9aa1b2; }
+  pre { margin: 0; padding: 18px 22px; font: 15px/1.65 "Cascadia Mono", "DejaVu Sans Mono", monospace; }
+  .r { color: #ff8b7e } .g { color: #8fd694 } .d { color: #7f8798 }
+</style>
+<div id="terminal">
+  <div id="bar">Terminale</div>
+  <pre><span class="g">C:\progetti\meteo&gt;</span> python app.py
+<span class="d">Avvio del server...</span>
+Traceback (most recent call last):
+  File "app.py", line 3, in &lt;module&gt;
+    import flask
+<span class="r">ModuleNotFoundError: No module named 'flask'</span>
+
+<span class="g">C:\progetti\meteo&gt;</span> _</pre>
+</div>

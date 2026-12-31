@@ -5,8 +5,15 @@ a Claude (anche su un pezzo di schermo) e un gobbo sotto la fotocamera.
 
 ## Installazione
 
+Il modo più semplice: scarica `Isola-macOS.zip` dalla
+[pagina delle versioni](https://github.com/lucatropea/isola/releases/latest), estrailo e sposta
+`Isola.app` in Applicazioni. La prima volta macOS la blocca perché non è firmata con un account
+Apple: vai in Impostazioni di Sistema, Privacy e sicurezza, e scegli **Apri comunque**.
+
+Per compilarla dai sorgenti:
+
 1. Apri **Terminale**.
-2. Scrivi `cd ` (con lo spazio), trascina la cartella `Isola` nella finestra e premi Invio.
+2. Scrivi `cd ` (con lo spazio), trascina la cartella `macos` nella finestra e premi Invio.
 3. Scrivi `bash build.sh` e premi Invio.
 
 **Non usare `sudo`:** l'app partirebbe come se l'utente fosse "root" e non troverebbe
@@ -27,7 +34,12 @@ Nel Terminale:
     claude auth login
 
 Il primo comando lo aggiorna, il secondo apre il browser per l'accesso.
-Isola non vede e non salva password o chiavi.
+Così Isola non vede e non salva password o chiavi.
+
+In alternativa puoi usare una chiave API di Anthropic, che si paga a consumo: menu con la nota
+musicale, **Configurazione**, metti `"provider": "api"` e la chiave in `"key"`, poi salva.
+Il file è in chiaro: non condividerlo. Tutte le opzioni sono nella
+[guida](https://github.com/lucatropea/isola/blob/main/docs/CONFIGURATION.md).
 
 ## Scorciatoie
 

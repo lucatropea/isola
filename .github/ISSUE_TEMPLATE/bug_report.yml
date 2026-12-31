@@ -1,0 +1,34 @@
+name: Bug report
+description: Something in Isola doesn't work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected and what you saw instead.
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System
+      placeholder: Windows 11 24H2, or macOS 15.2 on Apple silicon
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Isola version
+      placeholder: 3.2.0
+  - type: input
+    id: player
+    attributes:
+      label: Music player
+      placeholder: Spotify
+  - type: textarea
+    id: diary
+    attributes:
+      label: Diary (Windows)
+      description: From Isola's menu, "Mostra il diario" opens diario.txt. Never paste config.json, which can contain your API key.
+      render: text

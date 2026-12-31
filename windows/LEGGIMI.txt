@@ -5,7 +5,7 @@ COME SI AVVIA
 2. Doppio clic su Isola.exe.
 3. Se compare "Windows ha protetto il PC": "Ulteriori informazioni" e poi "Esegui comunque".
    Succede perché l'app non è firmata. Se sul tuo PC è attivo il "Controllo intelligente delle app",
-   Windows la blocca senza quel pulsante: dimmelo e vediamo.
+   Windows la blocca senza quel pulsante.
 
 Isola sta in alto al centro. Ha un'icona vicino all'orologio (clic per il menu).
 
@@ -26,12 +26,17 @@ SE QUALCOSA NON VA
 Se Avanti o la barra non rispondono, controlla se si muovono in Spotify: se è fermo anche lì, riavvia Spotify.
 Con un video o un gioco a schermo intero Isola si nasconde. Per tenerla sempre: menu > togli la spunta
 a "Nascondi con le app a schermo intero".
-Menu > "Mostra il diario": apre il file diario.txt, da mandare a chi ti aiuta (non contiene i titoli dei brani).
+Menu > "Mostra il diario": apre il file diario.txt, da allegare a una segnalazione su
+https://github.com/lucatropea/isola/issues (non contiene i titoli dei brani).
 
 CLAUDE (una volta sola, solo per "Chiedi" e per la scaletta del gobbo)
 1. Apri PowerShell e installa Claude Code:   irm https://claude.ai/install.ps1 | iex
 2. Poi accedi dal browser:                   & "$env:USERPROFILE\.local\bin\claude.exe" auth login
 Se l'avevi già installato e hai già fatto l'accesso, non serve altro.
+
+In alternativa puoi usare una chiave API di Anthropic (si paga a consumo): menu > "Configurazione",
+metti "provider": "api" e la chiave in "key", salva. Il file è in chiaro: non condividerlo.
+Nello stesso file cambi modelli e scorciatoie. Guida: https://github.com/lucatropea/isola
 
 SCORCIATOIE
 Ctrl+Alt+C   chiedi a Claude

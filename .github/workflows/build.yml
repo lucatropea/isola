@@ -15,8 +15,8 @@ jobs:
     name: Windows app tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
       - run: npm ci
@@ -25,6 +25,7 @@ jobs:
         working-directory: windows/app
       - name: Run the real app with a fake player and a fake Claude
         run: |
+          (cd windows/app && npx install-electron)
           sudo apt-get update && sudo apt-get install -y xdotool xvfb
           xvfb-run -a -s "-screen 0 1440x900x24" windows/app/node_modules/electron/dist/electron --no-sandbox --disable-gpu windows/test/app.js
         timeout-minutes: 5
@@ -33,8 +34,8 @@ jobs:
     name: Windows package
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
       - name: Build the media helper
@@ -54,19 +55,19 @@ jobs:
         run: |
           Rename-Item Isola-win32-x64 Isola
           Compress-Archive Isola Isola-Windows.zip
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Isola-Windows
           path: windows/dist/Isola-Windows.zip
 
   macos:
     name: macOS tests and package
-    runs-on: macos-15
+    runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: bash macos/Tests/run.sh
       - run: bash macos/build.sh --package
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Isola-macOS
           path: macos/dist/Isola-macOS.zip
@@ -79,8 +80,8 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           merge-multiple: true
           path: files
