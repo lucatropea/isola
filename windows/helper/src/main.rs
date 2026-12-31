@@ -1,6 +1,7 @@
 //! Legge il brano in riproduzione da Windows (lo stesso riquadro dei tasti multimediali)
 //! e lo scrive su stdout, una riga JSON alla volta. Accetta comandi su stdin:
-//! `toggle`, `next`, `prev`, `seek <secondi>`, `browser <0|1>`, `quit`.
+//! `toggle`, `next`, `prev`, `seek <secondi>`, `browser <0|1>`, `clipboard <0|1>`, `quit`.
+//! Con `clipboard 1` avvisa quando viene copiato qualcosa, senza leggerne il contenuto.
 //! Non usa la rete e non scrive file.
 
 use std::io::{BufRead, Write};
@@ -11,7 +12,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use base64::Engine;
 use serde_json::{json, Value};
-use windows::core::{Interface, RuntimeType};
+use windows::core::{w, Interface, RuntimeType, PCWSTR};
 use windows::Foundation::{AsyncStatus, IAsyncOperation};
 use windows::Media::Control::{
     GlobalSystemMediaTransportControlsSession as Session,
@@ -20,7 +21,12 @@ use windows::Media::Control::{
 };
 use windows::Storage::Streams::{DataReader, IInputStream};
 use windows::Win32::System::WinRT::{RoInitialize, RO_INIT_MULTITHREADED};
-use windows::Win32::Foundation::{POINT, RECT};
+use windows::Win32::Foundation::{HGLOBAL, HWND, POINT, RECT};
+use windows::Win32::System::DataExchange::{
+    CloseClipboard, GetClipboardData, GetClipboardSequenceNumber, IsClipboardFormatAvailable,
+    OpenClipboard, RegisterClipboardFormatW,
+};
+use windows::Win32::System::Memory::{GlobalLock, GlobalSize, GlobalUnlock};
 use windows::Win32::Graphics::Gdi::{
     GetMonitorInfoW, MonitorFromPoint, MonitorFromWindow, MONITORINFO, MONITOR_DEFAULTTONEAREST,
     MONITOR_DEFAULTTOPRIMARY,
@@ -400,6 +406,66 @@ fn command(action: &str, value: Option<&str>, app: &str) {
     }
 }
 
+fn has_format(name: PCWSTR) -> bool {
+    unsafe {
+        let format = RegisterClipboardFormatW(name);
+        format != 0 && IsClipboardFormatAvailable(format).is_ok()
+    }
+}
+
+/// I gestori di password segnano quello che copiano: va lasciato fuori dalle cronologie.
+/// https://learn.microsoft.com/windows/win32/dataxchg/clipboard-formats#cloud-clipboard-and-clipboard-history-formats
+fn clipboard_private() -> bool {
+    if has_format(w!("ExcludeClipboardContentFromMonitorProcessing"))
+        || has_format(w!("Clipboard Viewer Ignore"))
+    {
+        return true;
+    }
+    let name = w!("CanIncludeInClipboardHistory");
+    if !has_format(name) {
+        return false;
+    }
+    // C'è un numero: zero vuol dire "non conservarmi". Se non riesco a leggerlo non rischio.
+    for _ in 0..10 {
+        unsafe {
+            if OpenClipboard(HWND::default()).is_ok() {
+                let mut allowed = false;
+                if let Ok(handle) = GetClipboardData(RegisterClipboardFormatW(name)) {
+                    let memory = HGLOBAL(handle.0);
+                    let data = GlobalLock(memory) as *const u32;
+                    if !data.is_null() {
+                        allowed = GlobalSize(memory) >= 4 && data.read_unaligned() != 0;
+                        let _ = GlobalUnlock(memory);
+                    }
+                }
+                let _ = CloseClipboard();
+                return !allowed;
+            }
+        }
+        std::thread::sleep(Duration::from_millis(30));
+    }
+    true
+}
+
+/// Avvisa quando cambia il contenuto degli appunti, finché qualcuno lo vuole sapere.
+fn watch_clipboard(wanted: Arc<AtomicBool>) {
+    const CF_HDROP: u32 = 15;
+    let mut seen = None;
+    loop {
+        std::thread::sleep(Duration::from_millis(300));
+        if !wanted.load(Ordering::Relaxed) {
+            seen = None;
+            continue;
+        }
+        let number = unsafe { GetClipboardSequenceNumber() };
+        // La prima volta prendo solo nota: conta quello che si copia da adesso in poi.
+        if seen.replace(number).is_some_and(|old| old != number) {
+            let files = unsafe { IsClipboardFormatAvailable(CF_HDROP).is_ok() };
+            emit(json!({ "type": "clipboard", "private": clipboard_private(), "files": files }));
+        }
+    }
+}
+
 fn main() {
     let _ = unsafe { RoInitialize(RO_INIT_MULTITHREADED) };
     // Misure vere delle finestre anche con lo schermo ingrandito al 125% o 150%.
@@ -407,6 +473,11 @@ fn main() {
 
     let app = Arc::new(Mutex::new(String::new()));
     let browsers = Arc::new(AtomicBool::new(false));
+    let clipboard = Arc::new(AtomicBool::new(false));
+    {
+        let clipboard = clipboard.clone();
+        std::thread::spawn(move || watch_clipboard(clipboard));
+    }
     let (wake, woken) = channel::<()>();
     {
         let app = app.clone();
@@ -419,6 +490,10 @@ fn main() {
                 match (words.next(), words.next()) {
                     (Some("quit"), _) => break,
                     (Some("browser"), value) => browsers.store(value == Some("1"), Ordering::Relaxed),
+                    (Some("clipboard"), value) => {
+                        clipboard.store(value == Some("1"), Ordering::Relaxed);
+                        continue;
+                    }
                     (Some(action), value) => {
                         let target = app.lock().map(|name| name.clone()).unwrap_or_default();
                         command(action, value, &target);

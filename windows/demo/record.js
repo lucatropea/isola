@@ -38,6 +38,7 @@ Object.assign(process.env, {
   ISOLA_MEDIA: path.join(__dirname, '../test/fake-media.js'),
   ISOLA_CLAUDE: path.join(__dirname, '../test/fake-claude.js'),
   FAKE_SONGS: file('songs.json', songs), FAKE_ANSWERS: file('answers.json', answers),
+  FAKE_CONTROL: path.join(work, 'control.json'),
   FAKE_POSITION: '58', FAKE_PACE: '95',
 })
 
@@ -180,6 +181,28 @@ app.whenReady().then(async () => {
   })
   main.togglePrompter()
   await wait(1200)
+
+  await scene('widgets', async () => {
+    const { clipboard } = require('electron')
+    const copy = async (text) => { await clipboard.writeText(text); fs.writeFileSync(process.env.FAKE_CONTROL, JSON.stringify({ copied: ++copies })); await wait(650) }
+    let copies = 0
+    for (const text of ['Via Immaginaria 12, Milano', 'python -m pip install flask', 'https://esempio.invalid/ricette/focaccia', 'Ci vediamo alle 18 davanti al cinema']) await copy(text)
+    await glide(middle, 12, 600)
+    await wait(1100)
+    await glide(...await center(island, '#widgets .btn:nth-child(1)'), 500)
+    await click()
+    await wait(1100)
+    await glide(...await center(island, '#widgets .btn:nth-child(2)'), 350)
+    await click()
+    await wait(1300)
+    await glide(...await center(island, '#clips .clip:nth-child(3) .use'), 600)
+    await click()
+    await wait(1900)
+    await glide(820, 520, 600)
+    await wait(1700)
+  })
+  main.setWidget('coffee', false)
+  main.setWidget('coffee', true)
 
   await scene('move', async () => {
     await glide(middle - 40, 14, 500)

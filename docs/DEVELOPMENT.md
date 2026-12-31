@@ -39,6 +39,8 @@ xvfb-run -a -s "-screen 0 1440x900x24" windows/app/node_modules/electron/dist/el
   --no-sandbox --disable-gpu windows/test/app.js
 ```
 
+`windows/test/windows.js` needs a real Windows PC: it copies text and images from another program, checks that private items are skipped, and asks Windows whether the coffee widget keeps it awake. GitHub Actions runs both.
+
 ### Record the README clips
 
 `bash windows/demo/record.sh` plays the scenes and writes the GIFs in `docs/media`. Songs, covers, lyrics and answers are invented for the demo.
@@ -59,6 +61,6 @@ Spotify and Music are read and controlled with AppleScript.
 
 1. Update the version in `windows/app/package.json`, `windows/app/package-lock.json` and `macos/Info.plist`.
 2. Add a section to `CHANGELOG.md`.
-3. Push a tag such as `v3.2.0`, or publish a release with that tag from the GitHub website.
+3. Push a tag such as `v3.3.0`, or publish a release with that tag from the GitHub website.
 
 GitHub Actions tests both apps, builds them and publishes the release with the two downloads and their checksums.

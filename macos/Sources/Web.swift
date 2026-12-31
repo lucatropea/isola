@@ -8,7 +8,7 @@ enum Web {
     private static let session: URLSession = {
         let configuration = URLSessionConfiguration.default
         configuration.timeoutIntervalForRequest = 15
-        configuration.httpAdditionalHeaders = ["User-Agent": "Isola/3.2.0 (https://github.com/lucatropea/isola)"]
+        configuration.httpAdditionalHeaders = ["User-Agent": "Isola/3.3.0 (https://github.com/lucatropea/isola)"]
         return URLSession(configuration: configuration)
     }()
 

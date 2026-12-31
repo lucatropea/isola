@@ -16,6 +16,13 @@ Con l'isola aperta, i tre pulsantini accanto alla puntina: sinistra, centro, des
 Anche dal menu dell'icona: "Posizione dell'isola" (lì c'è "Blocca" se non vuoi trascinarla per sbaglio).
 Il gobbo sta sempre al centro, sotto la webcam.
 
+WIDGET
+Tazzina: clic e il PC resta sveglio (schermo compreso) finché non la riclicchi o chiudi Isola.
+Appunti: gli ultimi 20 testi e immagini copiati. Clic su una voce per copiarla di nuovo.
+   Restano solo in memoria. Le password copiate da un gestore di password sono escluse,
+   se il gestore le segna come private.
+Per spegnerli o riaccenderli: menu dell'icona > "Widget".
+
 MUSICA
 Funziona con Spotify, Apple Music e i player che compaiono nei controlli multimediali di Windows.
 Metti un brano e passa il mouse in alto al centro: copertina, testo che scorre, BPM, tonalità.

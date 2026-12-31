@@ -125,7 +125,7 @@ struct IslandView: View {
         case .peek:
             PeekView(model: model).transition(.islandContent)
         case .expanded:
-            ExpandedView(model: model).transition(.islandContent)
+            ExpandedView(model: model, widgets: model.widgets).transition(.islandContent)
         case .prompter:
             PrompterView(model: model, prompter: prompter).transition(.islandContent)
         }

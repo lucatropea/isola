@@ -11,6 +11,7 @@ class Media extends EventEmitter {
     this.stopped = false
     this.failures = 0
     this.browsers = false
+    this.clipboard = false
   }
 
   start() {
@@ -64,6 +65,7 @@ class Media extends EventEmitter {
     child.on('error', gone)
     child.on('close', gone)
     if (this.browsers) this.send('browser 1')
+    if (this.clipboard) this.send('clipboard 1')
   }
 
   send(command) {
@@ -73,6 +75,12 @@ class Media extends EventEmitter {
   setBrowsers(value) {
     this.browsers = value
     this.send(`browser ${value ? 1 : 0}`)
+  }
+
+  /** Con true avvisa quando viene copiato qualcosa (messaggio `clipboard`). */
+  setClipboard(value) {
+    this.clipboard = value
+    this.send(`clipboard ${value ? 1 : 0}`)
   }
 
   stop() {

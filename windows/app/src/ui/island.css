@@ -4,10 +4,12 @@ body { width: 740px; height: 284px; }
 #island { position: absolute; inset: 0; background: #000; clip-path: path("M 310 0 H 430 V 6 H 310 Z"); }
 /* Tutto il contenuto si sposta insieme alla forma quando l'isola sta di lato. */
 #content { position: absolute; inset: 0; }
-#sides { display: flex; margin-right: 4px; }
-#sides .btn { opacity: .45; }
-#sides .btn:hover { opacity: 1; }
-#sides .btn.current { opacity: 1; color: var(--accent); }
+#sides, #widgets { display: flex; margin-right: 4px; }
+#widgets { margin-right: 10px; gap: 2px; }
+#sides .btn, #widgets .btn { opacity: .45; }
+#widgets .btn { opacity: .7; }
+#sides .btn:hover, #widgets .btn:hover { opacity: 1; }
+#sides .btn.current, #widgets .btn.current { opacity: 1; color: var(--accent); }
 #glow {
   position: absolute; left: 30px; top: 0; width: 680px; height: 248px; opacity: 0; transition: opacity .6s, color .6s;
   color: var(--accent);
@@ -34,6 +36,8 @@ body { width: 740px; height: 284px; }
 #welcome span { font-size: 11px; }
 #compact { left: 258px; width: 224px; height: 32px; }
 #compact .wave { position: absolute; right: 6px; top: 8px; width: 46px; }
+
+#compact-cup { position: absolute; right: 56px; top: 9px; color: var(--accent); }
 
 #peek { left: 170px; width: 400px; height: 90px; padding: 38px 20px 0 70px; display: flex; gap: 10px; }
 #peek .names { flex: 1; min-width: 0; padding-top: 3px; }
@@ -103,6 +107,25 @@ body { width: 740px; height: 284px; }
 #empty p { font-size: 11.5px; max-width: 420px; text-align: center; }
 #empty .row { display: flex; gap: 10px; }
 [hidden] { display: none !important; }
+
+#clips { position: absolute; left: 314px; right: 28px; top: 42px; height: 192px; display: flex; flex-direction: column;
+  animation: focus-in var(--d-content) var(--s-content) both; }
+#clips.wide { left: 28px; }
+#clips .message { height: 100%; }
+#clips .top { display: flex; align-items: center; justify-content: space-between; height: 24px; margin-bottom: 4px; padding-left: 8px; }
+#clips .top small { font-size: 9px; font-weight: 700; color: var(--secondary); }
+#clips .list { flex: 1; overflow-y: auto; scrollbar-width: none; padding-bottom: 10px;
+  -webkit-mask-image: linear-gradient(#000 88%, transparent); }
+.clip { display: flex; align-items: center; height: 32px; border-radius: 9px; padding-right: 4px; }
+.clip:hover { background: rgba(255, 255, 255, .1); }
+.clip .use { flex: 1; min-width: 0; height: 100%; display: flex; align-items: center; gap: 9px; padding: 0 8px; text-align: left;
+  font-size: 12.5px; font-weight: 500; cursor: pointer; }
+.clip .use:active { opacity: .65; }
+.clip .mark { width: 24px; height: 24px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 6px;
+  overflow: hidden; background: rgba(255, 255, 255, .08); color: var(--accent); }
+.clip img { width: 100%; height: 100%; object-fit: cover; }
+.clip .icon { opacity: 0; }
+.clip:hover .icon, .clip .icon:focus-visible { opacity: .8; }
 
 #cover {
   position: absolute; left: 0; top: 0; overflow: hidden; opacity: 0; pointer-events: none;

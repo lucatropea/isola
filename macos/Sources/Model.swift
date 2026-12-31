@@ -31,6 +31,7 @@ final class IslandModel: NSObject, ObservableObject {
     }
     /// Il gobbo occupa l'isola al posto della musica.
     @Published private(set) var prompting = false
+    let widgets = Widgets()
     var editPrompter: () -> Void = {}
     var closePrompter: () -> Void = {}
     @Published var notch = CGSize(width: 190, height: 32)
@@ -69,6 +70,7 @@ final class IslandModel: NSObject, ObservableObject {
         }
         RunLoop.main.add(timer, forMode: .common)
         ticker = timer
+        widgets.start()
         refresh()
     }
 

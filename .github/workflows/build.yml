@@ -47,6 +47,17 @@ jobs:
           cp target/release/isola-media.exe ../app/bin/
       - run: npm ci
         working-directory: windows/app
+      - name: Test clipboard and sleep on Windows
+        shell: pwsh
+        working-directory: windows
+        env:
+          RESULT: ${{ runner.temp }}/result.txt
+        run: |
+          Push-Location app; npx install-electron; Pop-Location
+          $test = Start-Process app/node_modules/electron/dist/electron.exe -ArgumentList 'test/windows.js' -PassThru -Wait
+          Get-Content $env:RESULT
+          if ($test.ExitCode) { exit 1 }
+        timeout-minutes: 4
       - run: npm run package
         working-directory: windows/app
       - name: Start it on Windows
@@ -79,6 +90,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: bash macos/Tests/run.sh
+        env:
+          SNAPSHOTS: ${{ runner.temp }}
+      - run: echo "FOTO $(base64 -i ${{ runner.temp }}/widget.png | tr -d '\n') FINE"
       - run: bash macos/build.sh --package
       - uses: actions/upload-artifact@v7
         with:

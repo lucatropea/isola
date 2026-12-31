@@ -3,6 +3,7 @@ import SwiftUI
 
 struct ExpandedView: View {
     @ObservedObject var model: IslandModel
+    @ObservedObject var widgets: Widgets
 
     var body: some View {
         VStack(spacing: 0) {
@@ -10,13 +11,25 @@ struct ExpandedView: View {
             if let track = model.track {
                 HStack(alignment: .top, spacing: 22) {
                     PlayerColumn(model: model, track: track).frame(width: 264)
-                    LyricsColumn(model: model, track: track)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    Group {
+                        if widgets.clipsOpen {
+                            ClipsView(widgets: widgets, accent: model.accent).transition(.islandContent)
+                        } else {
+                            LyricsColumn(model: model, track: track).transition(.islandContent)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
                 .padding(.horizontal, Layout.inset)
                 .padding(.top, 10)
                 .padding(.bottom, 14)
                 .frame(height: Layout.openBody)
+            } else if widgets.clipsOpen {
+                ClipsView(widgets: widgets, accent: model.accent)
+                    .padding(.horizontal, Layout.inset)
+                    .padding(.top, 10)
+                    .frame(height: Layout.openBody)
+                    .transition(.islandContent)
             } else {
                 EmptyStateView(model: model)
                     .frame(maxWidth: .infinity)
@@ -39,6 +52,7 @@ struct TopBar: View {
                     .foregroundStyle(.secondary)
             }
             Spacer()
+            WidgetButtons(widgets: model.widgets, accent: model.accent)
             HoverButton(
                 symbol: model.pinned ? "pin.fill" : "pin", size: 11,
                 label: model.pinned ? "Lascia chiudere" : "Tieni aperta"

@@ -1,7 +1,7 @@
 'use strict'
 const {
-  app, BrowserWindow, Menu, Tray, clipboard, desktopCapturer, globalShortcut, ipcMain, nativeImage,
-  nativeTheme, screen,
+  app, BrowserWindow, ClipboardItem, Menu, Tray, clipboard, desktopCapturer, globalShortcut, ipcMain, nativeImage,
+  nativeTheme, powerSaveBlocker, screen,
 } = require('electron')
 const { spawn } = require('node:child_process')
 const fs = require('node:fs')
@@ -10,6 +10,7 @@ const claude = require('./claude')
 const claudeApi = require('./claude-api')
 const configuration = require('./config')
 const services = require('./services')
+const { Clips } = require('./clips')
 const { Media } = require('./media')
 const { Music } = require('./music')
 
@@ -28,7 +29,8 @@ const SCRIPT_SYSTEM = 'Scrivi testi da leggere ad alta voce su un gobbo elettron
 let island, askWindow, editorWindow, overlay, tray, media, music
 let settings = { text: '', speed: 130, size: 22, precise: false, browsers: false, discreet: false, hideFullscreen: true,
   // Dove stanno l'isola e il gobbo: al centro, a sinistra, a destra o dove l'hai trascinata.
-  position: { side: 'center' }, promptPosition: { side: 'center' }, locked: false }
+  position: { side: 'center' }, promptPosition: { side: 'center' }, locked: false,
+  widgets: {} }
 let prompting = false
 let userHidden = false
 let pinned = false
@@ -38,6 +40,8 @@ let quitting = false
 const settingsFile = () => path.join(app.getPath('userData'), 'impostazioni.json')
 function loadSettings() {
   try { Object.assign(settings, JSON.parse(fs.readFileSync(settingsFile(), 'utf8'))) } catch {}
+  // I widget sono accesi finché non li spegni dal menu.
+  settings.widgets = Object.fromEntries(Object.keys(WIDGETS).map((name) => [name, settings.widgets?.[name] !== false]))
 }
 let saveTimer
 function saveSettings(now = false) {
@@ -294,8 +298,101 @@ function createIsland() {
     tell(island, 'settings', settings)
     tell(island, 'music', music.snapshot())
     tell(island, 'artwork', music.artwork)
+    tellWidgets()
+    tellClips()
   })
   island.on('close', (event) => { if (!quitting) event.preventDefault() })
+}
+
+// ------------------------------------------------------------------ widget
+// Pulsanti in più nella barra dell'isola, da accendere e spegnere dal menu.
+const WIDGETS = { coffee: 'Caffè (tieni sveglio il PC)', clipboard: 'Appunti (ultime cose copiate)' }
+const clips = new Clips()
+let blocker = null // il blocco della sospensione, quando c'è
+
+const tellWidgets = () => tell(island, 'widgets', { ...settings.widgets, awake: blocker !== null })
+const tellClips = () => tell(island, 'clips', clips.view())
+
+function setWidget(name, on) {
+  settings.widgets[name] = on
+  saveSettings()
+  if (name === 'coffee' && !on) setAwake(false)
+  if (name === 'clipboard') {
+    copyTurn += 1
+    media.setClipboard(on)
+    // Spento vuol dire anche dimenticare.
+    clips.clear()
+    tellClips()
+  }
+  tellWidgets()
+  tray.setContextMenu(makeMenu())
+}
+
+/** Caffè: niente sospensione e niente schermo spento finché non lo si toglie o si esce. */
+function setAwake(on) {
+  if (on === (blocker !== null)) return
+  if (on) blocker = powerSaveBlocker.start('prevent-display-sleep')
+  else {
+    powerSaveBlocker.stop(blocker)
+    blocker = null
+  }
+  note(on ? 'caffè: il PC resta sveglio' : 'caffè finito')
+  tray.setToolTip(on ? 'Isola · il PC resta sveglio' : 'Isola')
+  tray.setContextMenu(makeMenu())
+  tellWidgets()
+}
+
+/** Quello che c'è adesso negli appunti: testo, immagine o niente che ci serva. */
+async function clipboardContent() {
+  const text = await clipboard.readText().catch(() => '')
+  if (text) return { text }
+  for (const item of await clipboard.read()) {
+    if (!item.types.includes('image/png')) continue
+    const png = Buffer.from(await (await item.getType('image/png')).arrayBuffer())
+    const image = nativeImage.createFromBuffer(png)
+    if (image.isEmpty()) continue
+    const { width, height } = image.getSize()
+    return { png, size: `${width} × ${height}`, thumb: image.resize({ height: 56 }).toDataURL() }
+  }
+  return null
+}
+
+let copyTurn = 0
+let added = { id: 0, at: 0 }
+
+/** È stato copiato qualcosa. L'app che copia può tenere occupati gli appunti: riprovo. */
+async function clipboardChanged({ private: isPrivate, files }) {
+  const turn = ++copyTurn
+  if (isPrivate) {
+    // Password e simili sono segnate da chi le copia: non le leggo. Se quella di prima è
+    // appena arrivata, la lettura può aver preso già questa: nel dubbio la tolgo.
+    if (Date.now() - added.at < 700) clips.remove(added.id)
+    return tellClips()
+  }
+  if (files) return
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const content = await clipboardContent().catch(() => null)
+    // Nel frattempo è stato copiato altro, o il widget è stato spento.
+    if (turn !== copyTurn || !settings.widgets.clipboard) return
+    if (content) {
+      if (clips.add(content)) {
+        added = { id: clips.view()[0]?.id, at: Date.now() }
+        tellClips()
+      }
+      return
+    }
+    await new Promise((resolve) => setTimeout(resolve, 120))
+  }
+}
+
+function useClip(id) {
+  const item = clips.get(id)
+  if (!item) return
+  const written = item.png
+    ? clipboard.write([new ClipboardItem({ 'image/png': new Blob([item.png], { type: 'image/png' }) })])
+    : clipboard.writeText(item.text)
+  written.catch((error) => note(`appunti: ${error.message}`))
+  if (clips.add(item)) tellClips()
 }
 
 // ------------------------------------------------------------- chiedi a Claude
@@ -654,6 +751,15 @@ function makeMenu() {
         },
       ],
     },
+    ...(settings.widgets.coffee ? [{
+      label: 'Tieni sveglio il PC', type: 'checkbox', checked: blocker !== null, click: (menuItem) => setAwake(menuItem.checked),
+    }] : []),
+    {
+      label: 'Widget',
+      submenu: Object.entries(WIDGETS).map(([name, label]) => ({
+        label, type: 'checkbox', checked: settings.widgets[name], click: (menuItem) => setWidget(name, menuItem.checked),
+      })),
+    },
     {
       label: 'Apri all\'avvio di Windows', type: 'checkbox', checked: openAtLogin(),
       click: (menuItem) => {
@@ -713,6 +819,10 @@ const handlers = {
   seek: (seconds) => Number.isFinite(seconds) && music.seek(seconds),
   side: (value) => setSide(value),
   drag: (value) => (value === 'end' ? endDrag() : startDrag(Number(value?.moved) || 0)),
+  awake: () => { if (settings.widgets.coffee) setAwake(blocker === null) },
+  clip: (id) => useClip(id),
+  clipRemove: (id) => { clips.remove(id); tellClips() },
+  clipsClear: () => { clips.clear(); tellClips() },
   retry: () => music.retry(),
   tempo: () => music.cycleTempo(),
   accent: (value) => {
@@ -753,7 +863,7 @@ const handlers = {
     warmUp()
     refreshAsk()
   },
-  copy: (text) => clipboard.writeText(String(text)),
+  copy: (text) => { clipboard.writeText(String(text)).catch((error) => note(`copia: ${error.message}`)) },
   config: () => openConfig(),
   terminal: () => {
     if (WINDOWS) spawn('cmd.exe', ['/c', 'start', '', 'powershell.exe', '-NoExit'], { detached: true, windowsHide: true }).unref()
@@ -763,8 +873,8 @@ const handlers = {
   captured: (shot) => capturing?.finish?.(shot && typeof shot.data === 'string' ? shot : null),
   // testo del gobbo
   text: (value, window) => setText(value, window),
-  paste: () => {
-    const value = clipboard.readText()
+  paste: async () => {
+    const value = await clipboard.readText().catch(() => '')
     if (value && !writer.writing) setText(value)
   },
   write: (topic) => writeScript(topic),
@@ -808,12 +918,14 @@ if (!app.requestSingleInstanceLock()) {
     if (wrong) note(`config.json: ${wrong}`)
     media = new Media(helperPath())
     media.browsers = settings.browsers
+    media.clipboard = settings.widgets.clipboard
     media.on('log', note)
     let player = null
     let front = ''
     media.on('message', (message) => {
       if (message.front) front = message.front
       if (['error', 'unavailable', 'note'].includes(message.type)) note(`lettore: ${message.message}`)
+      if (message.type === 'clipboard' && settings.widgets.clipboard) clipboardChanged(message)
       if (message.type !== 'state') return
       const now = message.track ? `${message.track.appName}` : 'nessuno'
       if (now !== player) note(`player: ${(player = now)}`)
@@ -880,6 +992,6 @@ if (!app.requestSingleInstanceLock()) {
 
 // Per le prove automatiche.
 module.exports = {
-  handlers, toggleBubble, captureAndAsk, togglePrompter, editText, ask, settings, setSide,
-  parts: () => ({ island, askWindow, editorWindow, overlay, tray, music, media }),
+  handlers, toggleBubble, captureAndAsk, togglePrompter, editText, ask, settings, setSide, setWidget, clips,
+  parts: () => ({ island, askWindow, editorWindow, overlay, tray, music, media, blocker }),
 }

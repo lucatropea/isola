@@ -1,5 +1,6 @@
 import AppKit
 import Carbon.HIToolbox
+import Combine
 import ServiceManagement
 import SwiftUI
 
@@ -28,6 +29,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     private lazy var ask = AskController(island: model)
     private lazy var prompter = PrompterController(island: model, islandPanel: panel)
     private var keys: [HotKey] = []
+    private var awakeWatch: AnyCancellable?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let hosting = FirstClickHostingView(
@@ -43,6 +45,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 
         makeMenu()
         makeEditMenu()
+        // La nota diventa una tazzina finché il Mac resta sveglio.
+        awakeWatch = model.widgets.$awake.sink { [weak self] awake in
+            self?.statusItem?.button?.image = NSImage(
+                systemSymbolName: awake ? "cup.and.saucer.fill" : "music.note",
+                accessibilityDescription: awake ? "Isola, il Mac resta sveglio" : "Isola")
+        }
         keys = [
             HotKey(kVK_ANSI_C) { [weak self] in self?.ask.toggle() },
             HotKey(kVK_ANSI_S) { [weak self] in self?.ask.captureAndAsk() },
@@ -101,6 +109,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         menu.addItem(NSMenuItem.separator())
         menu.addItem(menuItem("Mostra o nascondi", #selector(togglePanel)))
         menu.addItem(menuItem("Tieni aperta", #selector(togglePin)))
+        menu.addItem(menuItem("Tieni sveglio il Mac", #selector(toggleAwake)))
+        let widgets = NSMenu()
+        widgets.addItem(menuItem("Caffè (tieni sveglio il Mac)", #selector(toggleCoffee)))
+        widgets.addItem(menuItem("Appunti (ultime cose copiate)", #selector(toggleClipboard)))
+        let widgetsItem = NSMenuItem(title: "Widget", action: nil, keyEquivalent: "")
+        widgetsItem.submenu = widgets
+        menu.addItem(widgetsItem)
         let login = menuItem("Apri all'avvio del Mac", #selector(toggleLogin(_:)))
         login.state = SMAppService.mainApp.status == .enabled ? .on : .off
         menu.addItem(login)
@@ -154,9 +169,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         model.pinned.toggle()
     }
 
+    @objc private func toggleAwake() {
+        model.widgets.setAwake(!model.widgets.awake)
+    }
+
+    @objc private func toggleCoffee() {
+        model.widgets.setCoffee(!model.widgets.coffee)
+    }
+
+    @objc private func toggleClipboard() {
+        model.widgets.setClipboard(!model.widgets.clipboard)
+    }
+
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
         if menuItem.action == #selector(togglePin) {
             menuItem.state = model.pinned ? .on : .off
+        } else if menuItem.action == #selector(toggleAwake) {
+            menuItem.state = model.widgets.awake ? .on : .off
+            menuItem.isHidden = !model.widgets.coffee
+        } else if menuItem.action == #selector(toggleCoffee) {
+            menuItem.state = model.widgets.coffee ? .on : .off
+        } else if menuItem.action == #selector(toggleClipboard) {
+            menuItem.state = model.widgets.clipboard ? .on : .off
         }
         return true
     }

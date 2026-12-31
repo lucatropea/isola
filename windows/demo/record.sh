@@ -25,6 +25,7 @@ gif music 1200:510:360:0 840 200
 gif ask 1000:640:560:210 760 160
 gif capture 1440:900:240:300 840 200
 gif teleprompter 1200:510:360:0 840 160
+gif widgets 1200:510:360:0 840 200
 gif move 1920:560:0:0 900 160
 if [ -f "$DEMO_OUT/editor.png" ]; then cp "$DEMO_OUT/editor.png" "$media/editor.png"; fi
 [ -n "${KEEP_CLIPS:-}" ] && cp "$DEMO_OUT"/*.mkv "$KEEP_CLIPS"/ || true

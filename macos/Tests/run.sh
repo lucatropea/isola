@@ -11,11 +11,12 @@ for file in Sources/*.swift; do
     # App.swift contiene il punto di avvio dell'app.
     [ "$(basename "$file")" = App.swift ] || sources+=("$file")
 done
-for name in MusicTests ClaudeTests; do
+for name in MusicTests ClaudeTests WidgetTests; do
     xcrun swiftc -swift-version 5 -parse-as-library "${sources[@]}" "Tests/$name.swift" -o "$work/$name"
 done
 
 "$work/MusicTests"
+"$work/WidgetTests" ${SNAPSHOTS:+"$SNAPSHOTS"}
 
 node ../test-support/fake-api.js > "$work/indirizzo" &
 server=$!

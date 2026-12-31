@@ -2,9 +2,19 @@
 
 All notable changes to Isola are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## [3.3.0] - 2026-12-31
+
+### Added
+- Coffee widget: a small cup that keeps the computer awake.
+- Clipboard widget: the last 20 copied texts and images, kept in memory only. Items marked as private by password managers are skipped.
+- "Widget" menu to turn each one on or off.
+
+### Fixed
+- Windows: "Incolla dagli appunti" in the teleprompter editor now pastes the copied text.
+
 ## [3.2.0] - 2026-12-31
 
-First public release, for Windows and macOS.
+First public version of the code, for Windows and macOS.
 
 ### Added
 - `config.json`: choose between Claude Code and the Claude API, set your API key, models and limits, and turn online lookups off.

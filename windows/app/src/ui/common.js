@@ -6,7 +6,15 @@ const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 // Uno schermo con l'isola in alto a sinistra, al centro o a destra.
 const screenIcon = (x) => '<rect x="2.500" y="4.500" width="19" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="1.700"/>' +
   `<rect x="${x}" y="4.500" width="8" height="5.500" rx="1.500"/>`
+// Una tazzina col manico e il vapore; piena quando il computer resta sveglio.
+const cupIcon = (full) => `<path d="M4 9.500h12v5a4.500 4.500 0 0 1-4.500 4.500h-3A4.500 4.500 0 0 1 4 14.500z" ${full ? '' : 'fill="none" '}` +
+  'stroke="currentColor" stroke-width="1.800" stroke-linejoin="round"/>' +
+  '<path d="M16.500 10.800h1.200a2.300 2.300 0 0 1 0 4.600h-1.700M3.500 21.500h13M7.500 6.500c-.9-1.200.9-1.800 0-3M12 6.500c-.9-1.200.9-1.800 0-3" ' +
+  'fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round"/>'
 const ICONS = {
+  cup: cupIcon(false),
+  cupFull: cupIcon(true),
+  clips: '<path d="M8.500 4.500H7a2.200 2.200 0 0 0-2.200 2.200v11.600A2.200 2.200 0 0 0 7 20.500h10a2.200 2.200 0 0 0 2.200-2.200V6.700A2.200 2.200 0 0 0 17 4.500h-1.500" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/><rect x="8.500" y="2.500" width="7" height="4" rx="1.300"/><path d="M8.500 11.500h7M8.500 15.500h4.500" stroke="currentColor" stroke-width="1.700" stroke-linecap="round"/>',
   sideLeft: screenIcon(3),
   sideCenter: screenIcon(8),
   sideRight: screenIcon(13),

@@ -9,6 +9,7 @@ let index = 0, position = Number(process.env.FAKE_POSITION) || 42, playing = pro
 const out = (value) => process.stdout.write(JSON.stringify(value) + '\n')
 const now = () => position + (playing ? (Date.now() - at) / 1000 : 0)
 let artSent = -1
+let clipboard = false, copies = 0
 // Le prove cambiano il comportamento scrivendo in un file.
 let hung = false
 const control = () => {
@@ -16,6 +17,11 @@ const control = () => {
 }
 function state() {
   const wanted = control()
+  // { copied: n, private: true }: è come se qualcuno avesse copiato qualcosa.
+  if (wanted.copied && wanted.copied !== copies) {
+    copies = wanted.copied
+    if (clipboard) out({ type: 'clipboard', private: !!wanted.private, files: false })
+  }
   if (wanted.hang) hung = true
   if (hung) return
   if (wanted.fullscreen) return out({ type: 'state', track: null, fullscreen: true, front: 'Chrome_WidgetWin_1' })
@@ -39,6 +45,7 @@ process.stdin.on('data', (data) => {
     buffer = buffer.slice(end + 1)
     if (process.env.FAKE_LOG) fs.appendFileSync(process.env.FAKE_LOG, `${command} ${value || ''}\n`)
     if (command === 'quit') process.exit(0)
+    if (command === 'clipboard') { clipboard = value === '1'; continue }
     if (command === 'toggle') { position = now(); at = Date.now(); playing = !playing }
     if (command === 'next') { index = (index + 1) % songs.length; position = songs[index].from || 0; at = Date.now(); playing = true }
     if (command === 'prev') { position = 0; at = Date.now() }

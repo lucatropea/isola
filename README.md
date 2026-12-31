@@ -49,6 +49,16 @@ Your script scrolls right under the webcam, at the speed you choose. Paste your 
 <img src="docs/media/editor.png" width="420" alt="The script editor, with a field to ask Claude for a draft.">
 </details>
 
+### Widgets
+Two small buttons in the island, each of which you can turn off.
+
+- **Coffee:** click the cup and your computer stays awake, screen included, until you click it again or quit Isola. A laptop still sleeps when you close the lid.
+- **Clipboard:** your last 20 copied texts and images. Click one to copy it again.
+
+<img src="docs/media/widgets.gif" width="760" alt="The coffee cup is switched on, then the list of copied items opens and one is copied again.">
+
+Choose the ones you want from Isola's menu, under **Widget**.
+
 ### Put it where you like (Windows)
 Drag the island along the top of the screen. It snaps to the left, center and right, and a double click brings it back to the center.
 
@@ -114,6 +124,7 @@ On Windows you can change them in `config.json`.
 
 - **Songs:** title, artist, album and duration go to [LRCLIB](https://lrclib.net) for lyrics and [ReccoBeats](https://reccobeats.com) for BPM and key. You can turn off either one.
 - **Claude:** your question and the area you captured are sent only when you ask. Claude has no tools here: it can answer, but it can't touch your computer.
+- **Clipboard:** what you copy stays in memory on your computer and is forgotten when you quit Isola or turn the widget off. Items that password managers mark as private are skipped.
 - **Nothing else:** Isola has no account, no analytics and no server of its own, and it doesn't save your conversations.
 
 ## Project layout

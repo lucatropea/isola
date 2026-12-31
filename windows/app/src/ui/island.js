@@ -16,7 +16,7 @@ const SIZES = {
 
 const ui = {
   mode: null, expanded: false, peeking: false, welcome: false, lingering: false, pinned: false,
-  prompting: false, inside: false, scrub: null, discreet: false,
+  prompting: false, inside: false, scrub: null, discreet: false, clips: false, copied: null,
 }
 let music = { track: null, lyrics: { state: 'missing' }, info: { state: 'missing' }, tempoFactor: 1, unavailable: false }
 let timers = {}
@@ -373,9 +373,8 @@ function update(next) {
     clearTimeout(timers.linger)
   }
 
-  $('music').hidden = !track
-  $('empty').hidden = !!track
   if (!track) renderEmpty()
+  arrange()
   $('wave-top').hidden = !track
   $('player-name').textContent = track?.appName || ''
   $('peek-title').textContent = track?.title || ''
@@ -450,6 +449,78 @@ bar.addEventListener('pointerup', (event) => release(event, true))
 bar.addEventListener('pointercancel', (event) => release(event, false))
 bar.addEventListener('lostpointercapture', (event) => release(event, false))
 
+// ---------------------------------------------------------------- widget
+let widgets = { coffee: false, clipboard: false, awake: false }
+let clips = []
+const cupButton = iconButton('cup', 12, 'Tieni sveglio il PC', () => bridge.send('awake'))
+const clipsButton = iconButton('clips', 12, 'Ultime cose copiate', () => {
+  ui.clips = !ui.clips
+  arrange()
+})
+$('widgets').append(cupButton, clipsButton)
+$('compact-cup').innerHTML = icon('cupFull', 13)
+
+/** Gli appunti stanno al posto del testo; senza musica prendono tutto lo spazio. */
+function arrange() {
+  const track = !!music.track
+  const open = ui.clips && widgets.clipboard
+  $('music').hidden = !track
+  $('empty').hidden = track || open
+  $('lyrics').style.visibility = open ? 'hidden' : ''
+  const opening = open && $('clips').hidden
+  $('clips').hidden = !open
+  $('clips').classList.toggle('wide', !track)
+  cupButton.hidden = !widgets.coffee
+  clipsButton.hidden = !widgets.clipboard
+  $('widgets').hidden = !widgets.coffee && !widgets.clipboard
+  setIcon(cupButton, widgets.awake ? 'cupFull' : 'cup', 12,
+    widgets.awake ? 'Il PC resta sveglio: clic per lasciarlo riposare' : 'Tieni sveglio il PC')
+  cupButton.classList.toggle('current', widgets.awake)
+  cupButton.setAttribute('aria-pressed', widgets.awake)
+  clipsButton.classList.toggle('current', open)
+  clipsButton.setAttribute('aria-pressed', open)
+  $('compact-cup').hidden = !widgets.awake
+  if (opening) renderClips()
+}
+
+function renderClips() {
+  if ($('clips').hidden) return
+  const scroll = $('clips').querySelector('.list')?.scrollTop || 0
+  if (!clips.length) {
+    const empty = make('div', 'message')
+    empty.innerHTML = icon('clips', 26)
+    empty.append(make('span', '', 'Quello che copi compare qui'))
+    return $('clips').replaceChildren(empty)
+  }
+  const top = make('div', 'top')
+  top.append(make('small', '', 'COPIATI DI RECENTE'), pill('Svuota', () => bridge.send('clipsClear'), 'small'))
+  const list = make('div', 'list')
+  for (const clip of clips) {
+    const row = make('div', 'clip')
+    const main = make('button', 'use')
+    main.title = clip.thumb ? 'Copia di nuovo l\'immagine' : clip.full
+    const mark = make('span', 'mark')
+    if (ui.copied === clip.id) mark.innerHTML = icon('check', 13)
+    else if (clip.thumb) {
+      const image = make('img')
+      image.src = clip.thumb
+      image.alt = ''
+      mark.append(image)
+    } else mark.innerHTML = icon('copy', 12)
+    main.append(mark, make('span', 'one-line', ui.copied === clip.id ? 'Copiato, ora incolla dove vuoi' : clip.text || `Immagine ${clip.size}`))
+    main.addEventListener('click', () => {
+      ui.copied = clip.id
+      after('copied', 1300, () => { ui.copied = null; renderClips() })
+      bridge.send('clip', clip.id)
+      renderClips()
+    })
+    row.append(main, iconButton('close', 8, 'Togli dall\'elenco', () => bridge.send('clipRemove', clip.id)))
+    list.append(row)
+  }
+  $('clips').replaceChildren(top, list)
+  list.scrollTop = scroll
+}
+
 // ------------------------------------------------------ spostare l'isola
 const sideButtons = {
   left: iconButton('sideLeft', 11, 'Metti a sinistra', () => bridge.send('side', 'left')),
@@ -463,7 +534,7 @@ const markSide = () => {
 markSide()
 
 let press = null
-const grabbable = (event) => !event.target.closest('button, #bar, .line, #page, .plain')
+const grabbable = (event) => !event.target.closest('button, #bar, .line, #page, .plain, #clips')
 const island = $('island')
 island.addEventListener('pointerdown', (event) => {
   if (event.button !== 0 || place.locked || !grabbable(event)) return
@@ -710,6 +781,8 @@ bridge.on('music', update)
 bridge.on('artwork', setArtwork)
 bridge.on('info', () => { if (ui.peeking) peek(3.5) })
 bridge.on('pointer', hover)
+bridge.on('widgets', (value) => { widgets = value; arrange() })
+bridge.on('clips', (value) => { clips = value; renderClips() })
 bridge.on('place', moveTo)
 bridge.on('pin', () => setPinned(!ui.pinned))
 bridge.on('welcome', welcome)
@@ -717,6 +790,6 @@ bridge.on('discreet', (value) => { ui.discreet = value; render() })
 bridge.on('text', setText)
 bridge.on('prompter', prompter)
 
-$('music').hidden = true
 renderEmpty()
+arrange()
 render()
