@@ -273,10 +273,17 @@ app.whenReady().then(async () => {
   // --- widget: caffè e appunti
   const { ClipboardItem, clipboard, powerSaveBlocker } = require('electron')
   let copies = 0
+  // Aspetta quanto serve: sui server di GitHub gli appunti sono lenti.
+  const until = async (condition) => {
+    for (let i = 0; i < 50 && !(await condition()); i++) await wait(100)
+    return condition()
+  }
   const copied = async (write, more = {}) => {
+    const before = JSON.stringify(main.clips.view())
     await write()
     control({ copied: ++copies, ...more })
     await wait(800)
+    if (!more.private && main.settings.widgets.clipboard) await until(() => JSON.stringify(main.clips.view()) !== before)
   }
   const listed = () => js(island, '[...document.querySelectorAll("#clips .use")].map(b => b.innerText.trim())')
   const visible = (selector) => js(island, `!!document.querySelector(${JSON.stringify(selector)})?.offsetParent`)
@@ -291,12 +298,12 @@ app.whenReady().then(async () => {
   await click(island, '#widgets .btn:nth-child(2)')
   await wait(500)
   let list = await listed()
-  check('appunti: ultimi in cima, privati esclusi', list.length === 3 && list[0].startsWith('Immagine') && list[2] === 'primo testo copiato')
+  check(`appunti: ultimi in cima, privati esclusi (${list.length})`, list.length === 3 && list[0].startsWith('Immagine') && list[2] === 'primo testo copiato')
   check('appunti al posto del testo', await visible('#clips') && await js(island, 'getComputedStyle(document.getElementById("lyrics")).visibility') === 'hidden')
   await shot(island, '13a-appunti')
   await click(island, '#clips .clip:nth-child(3) .use')
-  check('appunti: un clic ricopia', await clipboard.readText() === 'primo testo copiato')
   check('appunti: conferma', (await listed())[0].startsWith('Copiato'))
+  check('appunti: un clic ricopia', await until(async () => await clipboard.readText() === 'primo testo copiato'))
   await wait(1500)
   check('appunti: quello usato torna in cima', (await listed())[0] === 'primo testo copiato')
   await click(island, '#clips .clip:nth-child(1) .icon')

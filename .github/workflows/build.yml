@@ -90,9 +90,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: bash macos/Tests/run.sh
-        env:
-          SNAPSHOTS: ${{ runner.temp }}
-      - run: echo "FOTO $(base64 -i ${{ runner.temp }}/widget.png | tr -d '\n') FINE"
       - run: bash macos/build.sh --package
       - uses: actions/upload-artifact@v7
         with:

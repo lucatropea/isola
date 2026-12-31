@@ -370,7 +370,7 @@ async function clipboardChanged({ private: isPrivate, files }) {
     return tellClips()
   }
   if (files) return
-  for (let attempt = 0; attempt < 4; attempt++) {
+  for (let attempt = 0; attempt < 10; attempt++) {
     const content = await clipboardContent().catch(() => null)
     // Nel frattempo è stato copiato altro, o il widget è stato spento.
     if (turn !== copyTurn || !settings.widgets.clipboard) return
