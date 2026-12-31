@@ -49,6 +49,19 @@ jobs:
         working-directory: windows/app
       - run: npm run package
         working-directory: windows/app
+      - name: Start it on Windows
+        shell: pwsh
+        working-directory: windows/dist/Isola-win32-x64
+        run: |
+          # The helper must talk, and the app must stay open and start it.
+          $app = Start-Process ./Isola.exe -PassThru
+          Start-Sleep 12
+          $diary = Get-Content "$env:APPDATA/Isola/diario.txt"
+          $diary
+          if ($app.HasExited) { throw 'Isola closed by itself' }
+          if (-not (Get-Process isola-media -ErrorAction SilentlyContinue)) { throw 'The media helper is not running' }
+          if ($diary -match 'chiuso|bloccato') { throw 'The media helper stopped' }
+          Stop-Process -Name Isola, isola-media -Force
       - name: Zip
         shell: pwsh
         working-directory: windows/dist
