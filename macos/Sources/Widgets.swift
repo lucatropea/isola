@@ -1,4 +1,5 @@
 import AppKit
+import IOKit.pwr_mgt
 import SwiftUI
 
 /// Una cosa copiata di recente.
@@ -80,7 +81,7 @@ final class Widgets: ObservableObject {
     private let defaults: UserDefaults
     private var seen: Int
     private var timer: Timer?
-    private var activity: NSObjectProtocol?
+    private var assertion: IOPMAssertionID?
 
     init(pasteboard: NSPasteboard = .general, defaults: UserDefaults = .standard) {
         self.pasteboard = pasteboard
@@ -109,17 +110,21 @@ final class Widgets: ObservableObject {
     }
 
     func setAwake(_ on: Bool) {
-        guard on != awake else { return }
-        awake = on
-        if on {
-            activity = ProcessInfo.processInfo.beginActivity(
-                options: [.idleDisplaySleepDisabled, .idleSystemSleepDisabled],
-                reason: "Isola: caffè, il Mac resta sveglio")
-        } else if let activity {
-            ProcessInfo.processInfo.endActivity(activity)
-            self.activity = nil
+        if on, assertion == nil {
+            // Lo stesso che fa il comando caffeinate: con lo schermo acceso non va in stop neanche il Mac.
+            var id = IOPMAssertionID(0)
+            let result = IOPMAssertionCreateWithName(
+                kIOPMAssertPreventUserIdleDisplaySleep as CFString, IOPMAssertionLevel(kIOPMAssertionLevelOn),
+                Self.assertionName as CFString, &id)
+            if result == kIOReturnSuccess { assertion = id }
+        } else if !on, let id = assertion {
+            IOPMAssertionRelease(id)
+            assertion = nil
         }
+        awake = assertion != nil
     }
+
+    static let assertionName = "Isola coffee widget"
 
     // MARK: - Appunti
 
@@ -128,6 +133,7 @@ final class Widgets: ObservableObject {
         defaults.set(on, forKey: "widget.clipboard")
         // Spento vuol dire anche dimenticare.
         clips.clear()
+        showingClips = false
         denied = false
         seen = pasteboard.changeCount
     }

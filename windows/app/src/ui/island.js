@@ -781,7 +781,11 @@ bridge.on('music', update)
 bridge.on('artwork', setArtwork)
 bridge.on('info', () => { if (ui.peeking) peek(3.5) })
 bridge.on('pointer', hover)
-bridge.on('widgets', (value) => { widgets = value; arrange() })
+bridge.on('widgets', (value) => {
+  widgets = value
+  if (!widgets.clipboard) ui.clips = false
+  arrange()
+})
 bridge.on('clips', (value) => { clips = value; renderClips() })
 bridge.on('place', moveTo)
 bridge.on('pin', () => setPinned(!ui.pinned))

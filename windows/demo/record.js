@@ -53,6 +53,7 @@ services.lyrics = async (track) => ({
 services.songInfo = async (track) => (track.title === 'Onda Lunga' ? { bpm: 96, pitch: 2, mode: 1 } : { bpm: 122, pitch: 9, mode: 0 })
 const main = require('../app/src/main')
 
+process.on('unhandledRejection', (error) => { console.error('Error:', error.message); app.exit(1) })
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 const run = (args) => new Promise((resolve) => spawn('xdotool', args.map(String)).on('close', resolve))
 const px = (value) => Math.round(value * SCALE)
@@ -132,6 +133,29 @@ app.whenReady().then(async () => {
     await wait(1500)
   })
 
+  await scene('widgets', async () => {
+    const { clipboard } = require('electron')
+    const copy = async (text) => { await clipboard.writeText(text); fs.writeFileSync(process.env.FAKE_CONTROL, JSON.stringify({ copied: ++copies })); await wait(650) }
+    let copies = 0
+    for (const text of ['Via Immaginaria 12, Milano', 'python -m pip install flask', 'https://esempio.invalid/ricette/focaccia', 'Ci vediamo alle 18 davanti al cinema']) await copy(text)
+    await glide(middle, 12, 600)
+    await wait(1100)
+    await glide(...await center(island, '#widgets .btn:nth-child(1)'), 500)
+    await click()
+    await wait(1100)
+    await glide(...await center(island, '#widgets .btn:nth-child(2)'), 350)
+    await click()
+    await wait(1300)
+    await glide(...await center(island, '#clips .clip:nth-child(3) .use'), 600)
+    await click()
+    await wait(1900)
+    await glide(820, 520, 600)
+    await wait(1700)
+  })
+  // The other clips start with an empty clipboard and no coffee.
+  for (const widget of ['coffee', 'clipboard']) { main.setWidget(widget, false); main.setWidget(widget, true) }
+  await wait(600)
+
   await scene('ask', async () => {
     await glide(470, 210, 300)
     main.toggleBubble()
@@ -181,28 +205,6 @@ app.whenReady().then(async () => {
   })
   main.togglePrompter()
   await wait(1200)
-
-  await scene('widgets', async () => {
-    const { clipboard } = require('electron')
-    const copy = async (text) => { await clipboard.writeText(text); fs.writeFileSync(process.env.FAKE_CONTROL, JSON.stringify({ copied: ++copies })); await wait(650) }
-    let copies = 0
-    for (const text of ['Via Immaginaria 12, Milano', 'python -m pip install flask', 'https://esempio.invalid/ricette/focaccia', 'Ci vediamo alle 18 davanti al cinema']) await copy(text)
-    await glide(middle, 12, 600)
-    await wait(1100)
-    await glide(...await center(island, '#widgets .btn:nth-child(1)'), 500)
-    await click()
-    await wait(1100)
-    await glide(...await center(island, '#widgets .btn:nth-child(2)'), 350)
-    await click()
-    await wait(1300)
-    await glide(...await center(island, '#clips .clip:nth-child(3) .use'), 600)
-    await click()
-    await wait(1900)
-    await glide(820, 520, 600)
-    await wait(1700)
-  })
-  main.setWidget('coffee', false)
-  main.setWidget('coffee', true)
 
   await scene('move', async () => {
     await glide(middle - 40, 14, 500)

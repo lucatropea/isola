@@ -83,10 +83,11 @@ enum WidgetTests {
 
         // Caffè: lo chiedo a macOS.
         widgets.setAwake(true)
-        check("macOS sa che deve restare sveglio", assertions().contains("Isola: caffè"))
+        let powered = assertions()
+        check("macOS sa che deve restare sveglio\n\(powered)", widgets.awake && powered.contains(Widgets.assertionName))
         if let folder = CommandLine.arguments.dropFirst().first { pictures(folder, widgets) }
         widgets.setCoffee(false)
-        check("widget spento: può dormire", !widgets.awake && !assertions().contains("Isola: caffè"))
+        check("widget spento: può dormire", !widgets.awake && !assertions().contains(Widgets.assertionName))
 
         widgets.setClipboard(false)
         copy("non lo deve vedere")

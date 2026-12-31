@@ -111,6 +111,18 @@ ufficiali), i testi da [LRCLIB](https://lrclib.net). Non per tutte le canzoni ci
 A questi servizi viene inviato solo il brano in ascolto (codice o titolo, artista,
 album, durata) e, come ogni sito, vedono il tuo indirizzo IP.
 
+## Widget
+
+Nella barra dell'isola aperta ci sono due pulsanti:
+
+- **Tazzina:** il Mac resta sveglio, schermo compreso, finché non la riclicchi o chiudi Isola.
+  Con il coperchio chiuso il portatile va comunque in stop.
+- **Appunti:** gli ultimi 20 testi e immagini copiati; un clic li ricopia. Restano solo in memoria
+  e quello che i gestori di password segnano come privato è escluso.
+
+Si accendono e si spengono dal menu con la nota musicale, alla voce **Widget**. Se macOS chiede
+il permesso di leggere gli appunti da altre app, scegli di consentirlo.
+
 ## Disinstallare
 
 Esci dal menu con la nota musicale e sposta `~/Applications/Isola.app` nel Cestino.
