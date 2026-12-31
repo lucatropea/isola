@@ -1,0 +1,47 @@
+:root {
+  --accent: #ffffff;
+  --secondary: rgba(235, 235, 245, .6);
+  --s-content: ease; --d-content: .42s;
+  --s-open: ease; --d-open: .5s;
+  --s-press: ease; --d-press: .24s;
+  --s-lyrics: ease; --d-lyrics: .62s;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  background: transparent; color: #fff; overflow: hidden; user-select: none; cursor: default;
+  font-family: "Segoe UI Variable Text", "Segoe UI", "Inter", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, textarea { font: inherit; color: inherit; background: none; border: 0; outline: 0; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+svg { display: block; fill: currentColor; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; cursor: pointer;
+  transition: transform var(--d-press) var(--s-press), opacity .12s, background-color .15s;
+}
+.btn:active { transform: scale(.84); opacity: .65; }
+.icon:hover { background: rgba(255, 255, 255, .12); }
+.pill { font-size: 12px; font-weight: 600; padding: 6px 14px; background: rgba(255, 255, 255, .13); white-space: nowrap; }
+.pill:hover { background: rgba(255, 255, 255, .2); }
+.small { font-size: 10px; font-weight: 600; padding: 4px 9px; gap: 5px; background: rgba(255, 255, 255, .09); }
+.secondary { color: var(--secondary); }
+.num { font-variant-numeric: tabular-nums; }
+.one-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.dots { display: flex; align-items: center; gap: 6px; height: 22px; }
+.dots i { width: 8px; height: 8px; border-radius: 50%; background: #fff; }
+.dots.active i { background: var(--accent); animation: breathe 1.96s ease-in-out infinite; }
+.dots.active i:nth-child(2) { animation-delay: .28s; }
+.dots.active i:nth-child(3) { animation-delay: .56s; }
+@keyframes breathe { 0%, 100% { opacity: .3 } 50% { opacity: 1 } }
+
+.problem { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.problem b { font-size: 13px; font-weight: 600; }
+.problem p { font-size: 11.5px; color: var(--secondary); line-height: 1.4; overflow-wrap: anywhere; }
+.problem code { font: 11.5px "Cascadia Mono", Consolas, monospace; color: var(--accent); user-select: text; overflow-wrap: anywhere; }
+.problem .row { display: flex; gap: 8px; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: .001s !important; }
+}

@@ -1,0 +1,30 @@
+{
+  "claude": {
+    "provider": "claude-code",
+    "claudeCode": {
+      "fastModel": "haiku",
+      "preciseModel": "sonnet"
+    },
+    "api": {
+      "key": "",
+      "keyEnv": "ANTHROPIC_API_KEY",
+      "baseUrl": "https://api.anthropic.com",
+      "fastModel": "claude-haiku-5-5",
+      "preciseModel": "claude-sonnet-5-6",
+      "effort": "low",
+      "maxTokens": 4096
+    }
+  },
+  "online": {
+    "lyrics": true,
+    "songInfo": true
+  },
+  "shortcuts": {
+    "ask": "Control+Alt+C",
+    "capture": "Control+Alt+S",
+    "prompter": "Control+Alt+G",
+    "prompterToggle": "Control+Alt+P",
+    "prompterFaster": "Control+Alt+V",
+    "prompterSlower": "Control+Alt+L"
+  }
+}

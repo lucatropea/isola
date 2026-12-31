@@ -1,0 +1,50 @@
+ISOLA per Windows (10 versione 1809 o più recente, 64 bit)
+
+COME SI AVVIA
+1. Estrai TUTTA la cartella in un posto dove resterà (per esempio Documenti). Non avviarla da dentro lo zip.
+2. Doppio clic su Isola.exe.
+3. Se compare "Windows ha protetto il PC": "Ulteriori informazioni" e poi "Esegui comunque".
+   Succede perché l'app non è firmata. Se sul tuo PC è attivo il "Controllo intelligente delle app",
+   Windows la blocca senza quel pulsante: dimmelo e vediamo.
+
+Isola sta in alto al centro. Ha un'icona vicino all'orologio (clic per il menu).
+
+SPOSTARLA
+Trascinala dove vuoi in alto. Vicino al centro o ai bordi si aggancia da sola.
+Per rimetterla al centro: doppio clic sulla parte libera dell'isola.
+Con l'isola aperta, i tre pulsantini accanto alla puntina: sinistra, centro, destra.
+Anche dal menu dell'icona: "Posizione dell'isola" (lì c'è "Blocca" se non vuoi trascinarla per sbaglio).
+Il gobbo sta sempre al centro, sotto la webcam.
+
+MUSICA
+Funziona con Spotify, Apple Music e i player che compaiono nei controlli multimediali di Windows.
+Metti un brano e passa il mouse in alto al centro: copertina, testo che scorre, BPM, tonalità.
+Per l'audio del browser (YouTube ecc.): menu dell'icona > "Mostra anche l'audio del browser".
+Se con le finestre a tutto schermo la pillola copre le schede: menu > "Discreta".
+
+SE QUALCOSA NON VA
+Se Avanti o la barra non rispondono, controlla se si muovono in Spotify: se è fermo anche lì, riavvia Spotify.
+Con un video o un gioco a schermo intero Isola si nasconde. Per tenerla sempre: menu > togli la spunta
+a "Nascondi con le app a schermo intero".
+Menu > "Mostra il diario": apre il file diario.txt, da mandare a chi ti aiuta (non contiene i titoli dei brani).
+
+CLAUDE (una volta sola, solo per "Chiedi" e per la scaletta del gobbo)
+1. Apri PowerShell e installa Claude Code:   irm https://claude.ai/install.ps1 | iex
+2. Poi accedi dal browser:                   & "$env:USERPROFILE\.local\bin\claude.exe" auth login
+Se l'avevi già installato e hai già fatto l'accesso, non serve altro.
+
+SCORCIATOIE
+Ctrl+Alt+C   chiedi a Claude
+Ctrl+Alt+S   inquadra un pezzo di schermo e chiedi
+Ctrl+Alt+G   apri o chiudi il gobbo
+Con il gobbo aperto:  Ctrl+Alt+P scorri/pausa,  Ctrl+Alt+V più veloce,  Ctrl+Alt+L più lento
+
+AVVIO AUTOMATICO
+Menu dell'icona > "Apri all'avvio di Windows".
+
+PRIVACY
+I dati del brano (titolo, artista, album, durata) vanno a lrclib.net (testi) e api.reccobeats.com (BPM e tonalità).
+Domande e ritagli dello schermo vanno a Claude con il tuo account, solo quando li invii.
+
+PER TOGLIERLA
+Togli la spunta da "Apri all'avvio di Windows", scegli "Esci" e cancella la cartella.

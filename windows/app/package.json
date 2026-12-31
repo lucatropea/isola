@@ -1,0 +1,20 @@
+{
+  "name": "isola",
+  "productName": "Isola",
+  "version": "3.2.0",
+  "description": "Isola: a Dynamic Island-style app for Windows",
+  "author": "lucatropea",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "src/main.js",
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "electron": "^45.8.2"
+  },
+  "homepage": "https://github.com/lucatropea/isola",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test ../test/unit.test.js",
+    "package": "node ../scripts/package.js"
+  }
+}

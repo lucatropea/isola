@@ -1,0 +1,14 @@
+html, body { background: #000; height: 100%; }
+body { display: flex; flex-direction: column; gap: 12px; padding: 18px; }
+textarea {
+  flex: 1; min-height: 120px; resize: none; padding: 12px; border-radius: 14px; background: rgba(255, 255, 255, .07);
+  font-size: 15px; line-height: 1.55; user-select: text;
+}
+.row { display: flex; align-items: center; gap: 8px; }
+.row.end { justify-content: flex-end; }
+.spacer { flex: 1; }
+#summary { font-size: 11px; font-weight: 500; }
+#topic { flex: 1; min-width: 0; padding: 8px 12px; border-radius: 999px; background: rgba(255, 255, 255, .07); font-size: 13px; user-select: text; }
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .2); border-radius: 4px; }
+[hidden] { display: none !important; }

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data:">
+  <link rel="stylesheet" href="common.css">
+  <link rel="stylesheet" href="island.css">
+</head>
+<body>
+  <div id="shadow">
+    <div id="island">
+      <div id="content">
+      <div id="glow"></div>
+
+      <section class="layer" id="idle"></section>
+
+      <section class="layer" id="welcome">
+        <b>Isola è attiva</b>
+        <span class="secondary">Ctrl+Alt+C per chiedere a Claude · Ctrl+Alt+G per il gobbo</span>
+      </section>
+
+      <section class="layer" id="compact"><div class="wave" id="wave-compact"></div></section>
+
+      <section class="layer" id="peek">
+        <div class="names">
+          <div class="one-line" id="peek-title"></div>
+          <div class="one-line secondary" id="peek-artist"></div>
+        </div>
+        <div class="numbers">
+          <div class="num" id="peek-bpm"></div>
+          <div class="secondary" id="peek-key"></div>
+        </div>
+      </section>
+
+      <section class="layer" id="expanded">
+        <header>
+          <div class="wave" id="wave-top"></div>
+          <span class="secondary" id="player-name"></span>
+          <span class="spacer"></span>
+          <span id="sides"></span>
+          <span id="pin-slot"></span>
+        </header>
+        <main id="music">
+          <div id="player">
+            <div id="head">
+              <div class="names" id="names">
+                <div id="title"><div id="title-track"></div></div>
+                <div class="one-line secondary" id="artist"></div>
+              </div>
+            </div>
+            <div id="chips">
+              <button class="btn chip" id="bpm-chip"><b class="num"></b><small></small></button>
+              <button class="btn chip" id="key-chip"><b class="num"></b><small></small></button>
+            </div>
+            <div id="progress">
+              <div id="bar"><div id="track"><div id="fill"></div></div></div>
+              <div id="times" class="num secondary"><span id="elapsed"></span><span id="remaining"></span></div>
+            </div>
+            <div id="transport"></div>
+          </div>
+          <div id="lyrics"></div>
+        </main>
+        <main id="empty"></main>
+      </section>
+
+      <section class="layer" id="prompter">
+        <div id="page"><div id="script"></div></div>
+        <div id="count"></div>
+        <div id="controls"></div>
+      </section>
+
+      </div>
+
+      <div id="cover"><span id="cover-note"></span><img id="cover-image" alt=""></div>
+    </div>
+  </div>
+  <script src="../shared.js"></script>
+  <script src="common.js"></script>
+  <script src="island.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+node_modules
+target/
+build/
+dist/
+windows/app/bin/
+windows/test/shots/
+.DS_Store
+*.log
+
+# Never commit your own configuration: it can hold an API key.
+config.json
+.env

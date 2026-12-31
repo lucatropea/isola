@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data:">
+  <link rel="stylesheet" href="common.css">
+  <link rel="stylesheet" href="ask.css">
+</head>
+<body>
+  <div id="bubble">
+    <div id="row">
+      <div id="shot" hidden><img id="shot-image" alt="Ritaglio"><button id="shot-remove" class="btn" title="Togli l'immagine" aria-label="Togli l'immagine">×</button></div>
+      <input id="draft" type="text" spellcheck="false" autocomplete="off">
+      <span id="tools"></span>
+    </div>
+    <div id="suggestions" hidden></div>
+    <div id="response" hidden>
+      <hr>
+      <div id="question" class="secondary"></div>
+      <div id="problem"></div>
+      <div id="pending" class="dots"><i></i><i></i><i></i></div>
+      <div id="answer"></div>
+    </div>
+    <div id="footer">
+      <button id="precise" class="btn small"></button>
+      <span class="spacer"></span>
+      <span id="copy"></span>
+      <span id="hint" class="secondary">Invio per chiedere · Esc per chiudere</span>
+    </div>
+  </div>
+  <script src="../shared.js"></script>
+  <script src="common.js"></script>
+  <script src="ask.js"></script>
+</body>
+</html>

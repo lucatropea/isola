@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data:">
+  <title>Testo del gobbo</title>
+  <link rel="stylesheet" href="common.css">
+  <link rel="stylesheet" href="editor.css">
+</head>
+<body>
+  <textarea id="text" placeholder="Scrivi o incolla qui il testo da leggere." spellcheck="false"></textarea>
+  <div class="row">
+    <button id="paste" class="btn pill">Incolla dagli appunti</button>
+    <button id="restore" class="btn pill" hidden>Ripristina il testo di prima</button>
+    <span class="spacer"></span>
+    <span id="summary" class="secondary num"></span>
+  </div>
+  <div class="row">
+    <input id="topic" type="text" placeholder="Di cosa parli? Claude prepara la scaletta" spellcheck="false">
+    <button id="write" class="btn pill">Prepara</button>
+  </div>
+  <div id="problem"></div>
+  <div class="row end"><button id="start" class="btn pill">Avvia il gobbo</button></div>
+  <script src="../shared.js"></script>
+  <script src="common.js"></script>
+  <script src="editor.js"></script>
+</body>
+</html>
